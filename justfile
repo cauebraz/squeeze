@@ -5,6 +5,8 @@ min_coverage := "95"
 terraform_repo := "https://github.com/hashicorp/terraform.git"
 terraform_ref := "9ec49e06a868cfa161213fac7f74aa03f8937755"
 
+goreleaser := "github.com/goreleaser/goreleaser/v2@v2.20.6"
+
 [doc('list the recipes')]
 default:
     @just --list
@@ -13,6 +15,14 @@ default:
 build:
     mkdir -p bin
     go build -trimpath -ldflags "-s -w -X github.com/cauebraz/squeeze/internal/cli.Version={{version}}" -o bin/squeeze ./cmd/squeeze
+
+[doc('validate .goreleaser.yaml')]
+release-check:
+    go run {{goreleaser}} check
+
+[doc('build the release archives into dist/ without publishing')]
+release-snapshot:
+    go run {{goreleaser}} release --snapshot --clean
 
 [doc('run the tests with the race detector')]
 test:
