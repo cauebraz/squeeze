@@ -8,11 +8,24 @@ squeeze reads a tool's output on stdin and prints only what an agent acts on: ev
 
 ## Install
 
+Linux and macOS, amd64 and arm64:
+
+```
+asset="squeeze_$(uname -s | tr A-Z a-z)_$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/').tar.gz"
+curl -fsSLO "https://github.com/cauebraz/squeeze/releases/latest/download/$asset"
+curl -fsSLO https://github.com/cauebraz/squeeze/releases/latest/download/checksums.txt
+shasum -a 256 --ignore-missing -c checksums.txt
+tar -xzf "$asset" squeeze
+sudo install squeeze /usr/local/bin/squeeze
+```
+
+With Go 1.27:
+
 ```
 go install github.com/cauebraz/squeeze/cmd/squeeze@latest
 ```
 
-Go 1.27. No release yet: output can change until 1.0.
+[docs/install.md](docs/install.md) covers a pinned version, provenance and installing without `sudo`. Before 1.0 the text output can change between releases.
 
 ## Quickstart
 
@@ -74,6 +87,7 @@ On 13 agent tasks the median task used 23 percent fewer tokens; two small-output
 
 ## Docs
 
+- [Install](docs/install.md)
 - [Usage, flags, JSON envelope and exit codes](docs/cli.md)
 - [Formats, one page each](docs/formats/)
 - [Bench](bench/README.md)

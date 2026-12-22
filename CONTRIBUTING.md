@@ -65,6 +65,25 @@ just check-each   # just check on every commit since origin/main
 
 CI also runs `just vuln`, `just fuzz-all`, `just test` on macOS and `just conformance`. All pass before a merge.
 
+## Releases
+
+A maintainer releases by pushing a tag on `main`:
+
+```
+git switch main && git pull --ff-only
+git tag -a v0.2.0 -m v0.2.0
+git push origin v0.2.0
+```
+
+`.github/workflows/release.yml` then runs `just check` and `just vuln`, builds the archives with GoReleaser from `.goreleaser.yaml`, publishes the GitHub release with notes grouped by commit type, and attests the archives. A tag with a suffix, such as `v0.2.0-rc.1`, is published as a prerelease.
+
+```
+just release-check      # validate .goreleaser.yaml
+just release-snapshot   # build the archives into dist/ without publishing
+```
+
+The version follows [Semantic Versioning](https://semver.org/). Before 1.0 a breaking change raises the minor version.
+
 ## Repository settings
 
 Rebase merging only, head branches deleted after merge. A ruleset on `main` requires a pull request, the `check`, `commits` and `conformance` jobs, linear history, and blocks force pushes.

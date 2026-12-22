@@ -1,0 +1,55 @@
+version: 2
+
+project_name: squeeze
+
+builds:
+  - main: ./cmd/squeeze
+    binary: squeeze
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/cauebraz/squeeze/internal/cli.Version={{ .Tag }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - formats:
+      - tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot"
+
+changelog:
+  sort: asc
+  groups:
+    - title: Breaking changes
+      regexp: '^[a-z]+(\([a-z0-9-]+\))?!:'
+      order: 0
+    - title: Features
+      regexp: '^feat(\([a-z0-9-]+\))?:'
+      order: 1
+    - title: Fixes
+      regexp: '^(fix|perf)(\([a-z0-9-]+\))?:'
+      order: 2
+    - title: Other
+      order: 9
+  filters:
+    exclude:
+      - '^(test|ci|chore|refactor)(\([a-z0-9-]+\))?:'
+
+release:
+  prerelease: auto
