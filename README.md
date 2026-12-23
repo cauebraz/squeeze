@@ -8,24 +8,17 @@ squeeze reads a tool's output on stdin and prints only what an agent acts on: ev
 
 ## Install
 
-Linux and macOS, amd64 and arm64:
-
 ```
-asset="squeeze_$(uname -s | tr A-Z a-z)_$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/').tar.gz"
-curl -fsSLO "https://github.com/cauebraz/squeeze/releases/latest/download/$asset"
-curl -fsSLO https://github.com/cauebraz/squeeze/releases/latest/download/checksums.txt
-shasum -a 256 --ignore-missing -c checksums.txt
-tar -xzf "$asset" squeeze
-sudo install squeeze /usr/local/bin/squeeze
+brew install cauebraz/tap/squeeze
 ```
 
-With Go 1.27:
+Without Homebrew, on Linux or macOS:
 
 ```
-go install github.com/cauebraz/squeeze/cmd/squeeze@latest
+curl -fsSL https://raw.githubusercontent.com/cauebraz/squeeze/main/scripts/install.sh | sh
 ```
 
-[docs/install.md](docs/install.md) covers a pinned version, provenance and installing without `sudo`. Before 1.0 the text output can change between releases.
+With Go 1.27: `go install github.com/cauebraz/squeeze/cmd/squeeze@latest`. [docs/install.md](docs/install.md) covers pinned versions, manual downloads and provenance. Before 1.0 the text output can change between releases.
 
 ## Quickstart
 

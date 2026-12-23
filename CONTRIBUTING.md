@@ -76,12 +76,14 @@ CI also runs `just vuln`, `just fuzz-all`, `just test` on macOS and `just confor
 | `!` with `BREAKING CHANGE:` | minor | major |
 | other types | no release | no release |
 
-Merging that pull request releases. `.github/workflows/release.yml` tags the version, runs `just check` and `just vuln`, attaches the archives to a draft release with GoReleaser, attests them and publishes the release. When a job fails, rerun the failed jobs; a draft is invisible to users until `publish`.
+Merging that pull request releases. `.github/workflows/release.yml` tags the version, runs `just check` and `just vuln`, attaches the archives to a draft release with GoReleaser, attests them, publishes the release, then installs and tests the Homebrew formula from `scripts/formula.sh` and pushes it to [cauebraz/homebrew-tap](https://github.com/cauebraz/homebrew-tap). When a job fails, rerun the failed jobs; a draft is invisible to users until `publish`.
 
 ```
 just release-check      # validate .goreleaser.yaml
 just release-snapshot   # build the archives into dist/ without publishing
 ```
+
+The `homebrew` job pushes with `TAP_DEPLOY_KEY`, a secret of the `release` environment: the private half of a deploy key with write access to the tap only.
 
 ## Repository settings
 
