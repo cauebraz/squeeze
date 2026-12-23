@@ -34,7 +34,7 @@ if ! git rev-parse --verify --quiet "$base^{commit}" >/dev/null; then
     exit 64
 fi
 
-if [ -n "$branch" ] && [ "$branch" != "main" ] && ! [[ "$branch" =~ $branch_re ]]; then
+if [ -n "$branch" ] && [ "$branch" != "main" ] && [[ "$branch" != release-please--* ]] && ! [[ "$branch" =~ $branch_re ]]; then
     fail "branch $branch: want <user>/<type>-<description>, for example cauebraz/fix-pytest-fold"
 fi
 
