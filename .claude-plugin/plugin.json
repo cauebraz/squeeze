@@ -1,0 +1,12 @@
+{
+  "name": "squeeze",
+  "version": "0.1.0",
+  "description": "Compacts tool output for coding agents through the squeeze CLI.",
+  "author": {
+    "name": "Cauê Braz",
+    "url": "https://github.com/cauebraz"
+  },
+  "homepage": "https://github.com/cauebraz/squeeze",
+  "repository": "https://github.com/cauebraz/squeeze",
+  "license": "MIT"
+}

@@ -32,7 +32,7 @@ Messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1
 
 - Subject at most 72 characters, imperative, lowercase, no trailing period.
 - Type: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`, `revert`.
-- Scope, optional: a format (`tfplan`, `pytest`, ...), a package (`cli`, `core`, `tfdiag`, `jsonl`, `formattest`) or `bench`.
+- Scope, optional: a format (`tfplan`, `pytest`, ...), a package (`cli`, `core`, `tfdiag`, `jsonl`, `formattest`), `skill` or `bench`.
 - A breaking change (envelope key, exit code meaning, removed or renamed flag or subcommand) has `!` after the scope and a `BREAKING CHANGE:` footer. Text output and a format's `data` may change freely before 1.0.
 
 Examples:
