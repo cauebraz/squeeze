@@ -34,22 +34,9 @@ snapshot:
   version_template: "{{ incpatch .Version }}-snapshot"
 
 changelog:
-  sort: asc
-  groups:
-    - title: Breaking changes
-      regexp: '^[a-z]+(\([a-z0-9-]+\))?!:'
-      order: 0
-    - title: Features
-      regexp: '^feat(\([a-z0-9-]+\))?:'
-      order: 1
-    - title: Fixes
-      regexp: '^(fix|perf)(\([a-z0-9-]+\))?:'
-      order: 2
-    - title: Other
-      order: 9
-  filters:
-    exclude:
-      - '^(test|ci|chore|refactor)(\([a-z0-9-]+\))?:'
+  disable: true
 
 release:
-  prerelease: auto
+  mode: append
+  draft: true
+  use_existing_draft: true

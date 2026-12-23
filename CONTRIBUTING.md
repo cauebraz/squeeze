@@ -67,22 +67,21 @@ CI also runs `just vuln`, `just fuzz-all`, `just test` on macOS and `just confor
 
 ## Releases
 
-A maintainer releases by pushing a tag on `main`:
+[release-please](https://github.com/googleapis/release-please) keeps a release pull request open on `main` with the next version and its `CHANGELOG.md` section, from the commits since the last release:
 
-```
-git switch main && git pull --ff-only
-git tag -a v0.2.0 -m v0.2.0
-git push origin v0.2.0
-```
+| Commit | Before 1.0 | From 1.0 |
+|---|---|---|
+| `feat` | minor | minor |
+| `fix`, `perf`, `revert` | patch | patch |
+| `!` with `BREAKING CHANGE:` | minor | major |
+| other types | no release | no release |
 
-`.github/workflows/release.yml` then runs `just check` and `just vuln`, builds the archives with GoReleaser from `.goreleaser.yaml`, publishes the GitHub release with notes grouped by commit type, and attests the archives. A tag with a suffix, such as `v0.2.0-rc.1`, is published as a prerelease.
+Merging that pull request releases. `.github/workflows/release.yml` tags the version, runs `just check` and `just vuln`, attaches the archives to a draft release with GoReleaser, attests them and publishes the release. When a job fails, rerun the failed jobs; a draft is invisible to users until `publish`.
 
 ```
 just release-check      # validate .goreleaser.yaml
 just release-snapshot   # build the archives into dist/ without publishing
 ```
-
-The version follows [Semantic Versioning](https://semver.org/). Before 1.0 a breaking change raises the minor version.
 
 ## Repository settings
 
