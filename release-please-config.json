@@ -10,6 +10,9 @@
       "initial-version": "0.1.0",
       "draft": true,
       "force-tag-creation": true,
+      "extra-files": [
+        { "type": "generic", "path": "docs/install.md" }
+      ],
       "changelog-sections": [
         { "type": "feat", "section": "Added" },
         { "type": "fix", "section": "Fixed" },

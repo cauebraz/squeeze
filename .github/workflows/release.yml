@@ -77,3 +77,47 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.release-please.outputs.tag }}
         run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+
+  homebrew:
+    needs: [release-please, publish]
+    runs-on: macos-15
+    timeout-minutes: 15
+    environment: release
+    env:
+      TAG: ${{ needs.release-please.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag }}
+          persist-credentials: false
+      - uses: Homebrew/actions/setup-homebrew@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
+      - name: Render the formula
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/checksums.txt" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/checksums.txt"
+          scripts/formula.sh "$TAG" "$RUNNER_TEMP/checksums.txt" > "$RUNNER_TEMP/squeeze.rb"
+      - name: Install and test the formula from a local tap
+        run: |
+          brew tap-new --no-git cauebraz/tap
+          cp "$RUNNER_TEMP/squeeze.rb" "$(brew --repository cauebraz/tap)/Formula/squeeze.rb"
+          brew install --formula cauebraz/tap/squeeze
+          brew test cauebraz/tap/squeeze
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cauebraz/homebrew-tap
+          ssh-key: ${{ secrets.TAP_DEPLOY_KEY }}
+          path: tap
+      - name: Push the formula to cauebraz/homebrew-tap
+        working-directory: tap
+        run: |
+          mkdir -p Formula
+          cp "$RUNNER_TEMP/squeeze.rb" Formula/squeeze.rb
+          git add Formula/squeeze.rb
+          if git diff --cached --quiet; then
+            echo "Formula/squeeze.rb is already at $TAG"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "squeeze $TAG"
+          git push

@@ -1,58 +1,58 @@
 # Install
 
-squeeze is one static binary with no runtime dependency. Each [release](https://github.com/cauebraz/squeeze/releases) has these files:
-
-| File | Platform |
+| With | Command |
 |---|---|
-| `squeeze_linux_amd64.tar.gz` | Linux, x86-64 |
-| `squeeze_linux_arm64.tar.gz` | Linux, arm64 |
-| `squeeze_darwin_amd64.tar.gz` | macOS, Intel |
-| `squeeze_darwin_arm64.tar.gz` | macOS, Apple silicon |
-| `checksums.txt` | SHA-256 of every archive |
+| Homebrew, macOS or Linux | `brew install cauebraz/tap/squeeze` |
+| Script, macOS or Linux | `curl -fsSL https://raw.githubusercontent.com/cauebraz/squeeze/main/scripts/install.sh \| sh` |
+| Go 1.27 or newer | `go install github.com/cauebraz/squeeze/cmd/squeeze@latest` |
 
-The file names carry no version, so `releases/latest/download/<file>` is always the newest release and `releases/download/<version>/<file>` is one version.
+squeeze is one static binary with no runtime dependency, for amd64 and arm64. `squeeze --version` checks the install.
 
 Windows has no binary: the test suite does not run there yet. `go install` builds one, untested.
 
-## Binary
+## Script
+
+[scripts/install.sh](../scripts/install.sh) downloads the archive for your system, checks its SHA-256 against the release's `checksums.txt` and installs `squeeze` to `~/.local/bin`, without `sudo`. It prints the line to add when that directory is not on `PATH`. `SQUEEZE_INSTALL_DIR` picks another directory:
 
 ```
-asset="squeeze_$(uname -s | tr A-Z a-z)_$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/').tar.gz"
-curl -fsSLO "https://github.com/cauebraz/squeeze/releases/latest/download/$asset"
-curl -fsSLO https://github.com/cauebraz/squeeze/releases/latest/download/checksums.txt
-shasum -a 256 --ignore-missing -c checksums.txt
-tar -xzf "$asset" squeeze
-sudo install squeeze /usr/local/bin/squeeze
-squeeze --version
+curl -fsSL https://raw.githubusercontent.com/cauebraz/squeeze/main/scripts/install.sh | SQUEEZE_INSTALL_DIR="$HOME/bin" sh
 ```
 
-- Where `shasum` is missing, as on Alpine, use `sha256sum --ignore-missing -c checksums.txt`.
-- Without `sudo`: `install -D squeeze ~/.local/bin/squeeze` on Linux, or `mkdir -p ~/.local/bin && install squeeze ~/.local/bin/squeeze` on macOS, with `~/.local/bin` on `PATH`.
-- For one version, such as in CI, replace `latest/download` with `download/<version>` in both URLs.
-- macOS: a file saved by a browser carries the quarantine attribute and Gatekeeper blocks it, as the binary is not notarized. `curl` sets no such attribute; for a browser download run `xattr -d com.apple.quarantine squeeze`.
+## One version
 
-With the GitHub CLI:
+For CI and other setups that need the same version every time:
 
+<!-- x-release-please-start-version -->
 ```
-gh release download --repo cauebraz/squeeze --pattern 'squeeze_linux_amd64.tar.gz' --pattern checksums.txt
+curl -fsSL https://raw.githubusercontent.com/cauebraz/squeeze/main/scripts/install.sh | sh -s -- v0.1.0
+go install github.com/cauebraz/squeeze/cmd/squeeze@v0.1.0
 ```
+<!-- x-release-please-end -->
+
+## Upgrade and uninstall
+
+| Installed with | Upgrade | Uninstall |
+|---|---|---|
+| Homebrew | `brew upgrade squeeze` | `brew uninstall squeeze` |
+| Script | run it again | `rm ~/.local/bin/squeeze` |
+| Go | `go install` again | `rm "$(go env GOPATH)/bin/squeeze"` |
+
+squeeze writes no other file unless `--raw-dir` names a directory.
+
+## Manual download
+
+Each [release](https://github.com/cauebraz/squeeze/releases) has `squeeze_<os>_<arch>.tar.gz` for `linux` and `darwin`, `amd64` and `arm64`, and `checksums.txt` with their SHA-256. The file names carry no version, so `releases/latest/download/<file>` is always the newest release and `releases/download/<version>/<file>` is one version.
+
+macOS: a file saved by a browser carries the quarantine attribute and Gatekeeper blocks it, as the binary is not notarized. Run `xattr -d com.apple.quarantine squeeze`. Homebrew and the script do not set the attribute.
 
 ## Provenance
 
-The release workflow signs a build provenance attestation for every archive. To check that an archive was built by this repository's workflow:
+The release workflow signs a build provenance attestation for every archive. To check that this repository's workflow built one:
 
 ```
-gh attestation verify "$asset" --repo cauebraz/squeeze
+gh release download --repo cauebraz/squeeze --pattern 'squeeze_linux_amd64.tar.gz'
+gh attestation verify squeeze_linux_amd64.tar.gz --repo cauebraz/squeeze
 ```
-
-## Go
-
-```
-go install github.com/cauebraz/squeeze/cmd/squeeze@latest
-go install github.com/cauebraz/squeeze/cmd/squeeze@<version>
-```
-
-Go 1.27 or newer. The binary goes to `$(go env GOPATH)/bin`.
 
 ## From source
 
@@ -63,7 +63,3 @@ just build
 ```
 
 `bin/squeeze` reports the version from `git describe`.
-
-## Upgrade and uninstall
-
-Run the install commands again to upgrade. To uninstall, delete the binary; squeeze writes no other file unless `--raw-dir` names a directory.
