@@ -792,6 +792,40 @@ func TestREADMEFormatTableFollowsTheRegistry(t *testing.T) {
 	}
 }
 
+func TestSkillCommandsComeFromTheFormatPages(t *testing.T) {
+	t.Parallel()
+	skill, err := os.ReadFile(filepath.Join("..", "..", "skills", "squeeze", "SKILL.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	description := regexp.MustCompile("(?m)^description: (.*)$").FindSubmatch(skill)
+	if description == nil || len(description[1]) > 1024 || bytes.ContainsAny(description[1], "<>") {
+		t.Errorf("description %q: want 1 to 1024 bytes without angle brackets, which agents escape", description)
+	}
+	command := regexp.MustCompile("`([^`]*squeeze[^`]*)`")
+	var names []string
+	for _, line := range regexp.MustCompile("(?m)^- `([a-z]+)`: (.*)$").FindAllStringSubmatch(string(skill), -1) {
+		name := line[1]
+		names = append(names, name)
+		doc, err := os.ReadFile(filepath.Join("..", "..", "docs", "formats", name+".md"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		commands := command.FindAllStringSubmatch(line[2], -1)
+		if len(commands) == 0 {
+			t.Errorf("%s: no command", name)
+		}
+		for _, c := range commands {
+			if !strings.Contains(string(doc), c[1]) {
+				t.Errorf("%s: docs/formats/%s.md lacks %q", name, name, c[1])
+			}
+		}
+	}
+	if got := strings.Join(names, ", "); got != formatList {
+		t.Errorf("skill formats %q, registry %q", got, formatList)
+	}
+}
+
 func TestDocsFlagTablesMatchHelp(t *testing.T) {
 	t.Parallel()
 	common := map[string]bool{"output": true, "raw-dir": true, "fail-on": true}

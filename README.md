@@ -40,10 +40,16 @@ terraform 1.9.5 plan: 1 to add, 0 to change, 2 to destroy, 1 to replace
 
 6,294 bytes of plan JSON become 485.
 
-**2. Tell your agent.** Add to `AGENTS.md` or `CLAUDE.md`:
+**2. Tell your agent.** Install the [skill](skills/squeeze/SKILL.md) for Claude Code, Codex, Cursor, Pi and other agents:
 
 ```
-- Pipe long tool output through `squeeze`, in the tool's JSON mode when it has one: `go test -json ./... 2>&1 | squeeze`.
+npx skills add cauebraz/squeeze -g
+```
+
+Or, in Claude Code without Node: `/plugin install squeeze --marketplace cauebraz/squeeze`. Without a skill, add to `AGENTS.md` or `CLAUDE.md`:
+
+```
+- Pipe long tool output through `squeeze`, in the tool's JSON mode when it has one: `go test -json ./... 2>&1 | squeeze`. Read a saved log with `squeeze < ci.log`.
 - Rerun with the flag squeeze names, such as `--max-attrs 0`, only when the output lacks what you need.
 - Add `--fail-on error,fail` to exit 3 on a failure; `$?` is otherwise squeeze's, not the tool's.
 ```
@@ -52,7 +58,7 @@ terraform 1.9.5 plan: 1 to add, 0 to change, 2 to destroy, 1 to replace
 
 - **Parses, never truncates.** Each format knows its tool's output; every cut is announced with a count and the flag that shows it.
 - **Secrets stay out.** Values the tool marks as sensitive never reach stdout or `--output json`.
-- **Just a pipe.** No MCP server, plugin or hook: any agent that runs shell commands can use it.
+- **Just a pipe.** No MCP server or hook: any agent that runs shell commands can use it.
 
 On 13 agent tasks the median task used 23 percent fewer tokens; two small-output tasks used 9 and 10 percent more ([bench](bench/README.md)).
 

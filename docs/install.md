@@ -18,6 +18,17 @@ Windows has no binary: the test suite does not run there yet. `go install` build
 curl -fsSL https://raw.githubusercontent.com/cauebraz/squeeze/main/scripts/install.sh | SQUEEZE_INSTALL_DIR="$HOME/bin" sh
 ```
 
+## Agent skill
+
+The skill tells a coding agent when to pipe a command through squeeze and which command to run. It needs the binary; without it, the agent runs the tool as is and says how to install squeeze.
+
+| With | Install | Upgrade | Uninstall |
+|---|---|---|---|
+| [skills](https://github.com/vercel-labs/skills), any agent | `npx skills add cauebraz/squeeze -g` | `npx skills update squeeze -g` | `npx skills remove squeeze -g` |
+| Claude Code plugin | `claude plugin install squeeze --marketplace cauebraz/squeeze` | `claude plugin update squeeze@cauebraz` | `claude plugin uninstall squeeze@cauebraz` |
+
+Without `-g`, `npx skills` installs for the current project only. It reads the skill from `main`; the plugin follows the releases.
+
 ## One version
 
 For CI and other setups that need the same version every time:

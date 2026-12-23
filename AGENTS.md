@@ -25,6 +25,7 @@ internal/jsonl/           line-delimited JSON
 internal/formattest/      contract suite every format runs
 internal/formats/<name>/  one package per format, testdata/<case>/ with golden files
 docs/formats/<name>.md    one page per format
+skills/squeeze/SKILL.md   agent skill; its commands come from docs/formats
 ```
 
 `core`, `sanitize` and `logscan` import no format. A format package exports only `Format`. Formats are registered in `DefaultRegistry`.

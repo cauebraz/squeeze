@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "cauebraz",
+  "description": "Tools for coding agents.",
+  "owner": {
+    "name": "Cauê Braz",
+    "url": "https://github.com/cauebraz"
+  },
+  "plugins": [
+    {
+      "name": "squeeze",
+      "description": "Compacts tool output for coding agents.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}
