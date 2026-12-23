@@ -1,6 +1,6 @@
 {
   "name": "squeeze",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Compacts tool output for coding agents through the squeeze CLI.",
   "author": {
     "name": "Cauê Braz",

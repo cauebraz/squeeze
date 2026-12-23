@@ -35,8 +35,8 @@ For CI and other setups that need the same version every time:
 
 <!-- x-release-please-start-version -->
 ```
-curl -fsSL https://raw.githubusercontent.com/cauebraz/squeeze/main/scripts/install.sh | sh -s -- v0.1.0
-go install github.com/cauebraz/squeeze/cmd/squeeze@v0.1.0
+curl -fsSL https://raw.githubusercontent.com/cauebraz/squeeze/main/scripts/install.sh | sh -s -- v0.2.0
+go install github.com/cauebraz/squeeze/cmd/squeeze@v0.2.0
 ```
 <!-- x-release-please-end -->
 
